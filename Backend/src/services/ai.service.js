@@ -27,7 +27,7 @@ async function callGemini(contents) {
         contents,
         config: {
           temperature: 0.1,
-          maxOutputTokens: 2048,
+          maxOutputTokens: 4096,
           responseMimeType: "application/json"
         }
       })
@@ -187,25 +187,58 @@ async function generateInterviewReport({resume, selfDescription, jobDescription}
     matchScore: 78,
     technicalQuestions: [
       {
-        question: "What are the key challenges in this role?",
-        intention: "Probe candidate understanding of the job and technical fit.",
-        answer: "Explain the technical complexity of the product, mention tools and processes, and highlight your experience solving similar problems."
+        question: "Describe a system you built end-to-end and the architecture decisions you made.",
+        intention: "Evaluate system design, tradeoffs, and technical ownership.",
+        answer: "Outline the architecture, explain why you chose specific technologies, and discuss how you ensured scalability, reliability, and maintainability."
+      },
+      {
+        question: "How did you optimize performance in a previous backend service?",
+        intention: "Verify understanding of profiling, bottlenecks, and optimization techniques.",
+        answer: "Describe the problem, the metrics you measured, and the concrete changes you made to improve throughput or latency."
+      },
+      {
+        question: "Explain how you would design an API for user authentication.",
+        intention: "Assess API design and security awareness.",
+        answer: "Cover endpoint design, token handling, password storage, and protections like rate limiting and CSRF mitigation."
+      },
+      {
+        question: "What strategies do you use for cloud deployment and monitoring?",
+        intention: "Understand cloud experience and operational readiness.",
+        answer: "Speak about deployment pipelines, observability tools, alerting, and how you respond to incidents."
       }
     ],
     behavioralQuestions: [
       {
-        question: "Tell me about a time you solved a difficult technical problem.",
-        intention: "Assess problem solving, teamwork, and ownership.",
-        answer: "Describe the challenge, the actions you took, and the measurable outcome. Focus on collaboration and technical decisions."
+        question: "Tell me about a time you led a project with tight deadlines.",
+        intention: "Assess planning, collaboration, and delivery under pressure.",
+        answer: "Explain the goal, how you prioritized work, coordinated the team, and what the outcome was."
+      },
+      {
+        question: "Describe when you had to learn a new technology quickly.",
+        intention: "Measure adaptability and growth mindset.",
+        answer: "Discuss how you learned, what resources you used, and how you applied the new knowledge effectively."
+      },
+      {
+        question: "How do you handle disagreements with stakeholders or team members?",
+        intention: "Evaluate communication and conflict resolution skills.",
+        answer: "Share a specific example, focus on listening, finding common ground, and reaching a good solution."
+      },
+      {
+        question: "Give an example of when you improved an existing process.",
+        intention: "Check for continuous improvement and initiative.",
+        answer: "Explain the process, why it needed improvement, and the impact of your changes."
       }
     ],
     skillGaps: [
       { skill: "System design", severity: "medium" },
-      { skill: "Cloud infrastructure", severity: "medium" }
+      { skill: "Cloud infrastructure", severity: "medium" },
+      { skill: "Test automation", severity: "low" }
     ],
     preparationPlan: [
-      { day: 1, focus: "Review the job description and map skills.", tasks: ["List required technologies", "Prepare examples from past work"] },
-      { day: 2, focus: "Practice technical interview questions.", tasks: ["Solve sample problems", "Review design patterns"] }
+      { day: 1, focus: "Review role requirements and resume alignment.", tasks: ["Map job requirements to your experience", "Prepare specific examples for each key skill", "Refine your career story"] },
+      { day: 2, focus: "Practice system design and architecture questions.", tasks: ["Sketch service designs for common problems", "Explain tradeoffs for each design", "Review scaling and reliability patterns"] },
+      { day: 3, focus: "Review backend fundamentals and coding patterns.", tasks: ["Practice API design and data modeling", "Review database indexing and queries", "Study error handling and logging best practices"] },
+      { day: 4, focus: "Prepare behavioral stories and communication.", tasks: ["Write STAR-format answers for 4 examples", "Practice concise storytelling", "Review conflict resolution and leadership examples"] }
     ],
     title: jobDescription.split("\n").find(Boolean)?.replace(/^Position:\s*/i, "")?.slice(0, 120) || "Interview Report"
   }
@@ -223,7 +256,7 @@ async function generateInterviewReport({resume, selfDescription, jobDescription}
     const parsed = safeParseJson(response.text)
     const normalized = normalizeInterviewReport(parsed, fallbackTitle)
 
-    if (normalized) {
+    if (normalized && normalized.technicalQuestions.length >= 4 && normalized.behavioralQuestions.length >= 4 && normalized.preparationPlan.length >= 4) {
       return normalized
     }
 
