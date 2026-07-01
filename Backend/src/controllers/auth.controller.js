@@ -39,7 +39,12 @@ async function registerUserController(req,res){
         {expiresIn: "1d"}
     )
 
-    res.cookie("token", token)
+    res.cookie("token", token, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: false,
+        path: "/"
+    })
 
     res.status(201).json({
         message: "User registered successfully",
@@ -58,6 +63,7 @@ async function registerUserController(req,res){
  * @access Public
  */
 async function loginUserController(req,res){ 
+      console.log("Login route hit");
     const {email, password} = req.body
 
     const user = await userModel.findOne({email})
@@ -82,7 +88,12 @@ async function loginUserController(req,res){
 
     )
 
-    res.cookie("token", token)
+    res.cookie("token", token, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: false,
+        path: "/"
+    })
 
     res.status(200).json({
         message: "User logged in successfully",
@@ -104,7 +115,7 @@ async function LogoutUserController(req,res){
     if(token){
         await tokenBlacklistModel.create({token})
     }
-    res.clearCookie("token")
+    res.clearCookie("token", { path: "/" })
     res.status(200).json({
         message: "User logged out successfully"
     })

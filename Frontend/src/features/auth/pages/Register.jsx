@@ -1,65 +1,85 @@
 import React, { useState } from 'react'
-import {useNavigate,Link} from "react-router-dom"
+import { useNavigate, Link } from "react-router-dom"
 import { useAuth } from '../hooks/useAuth'
 
 const Register = () => {
+  const navigate = useNavigate();
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [localError, setLocalError] = useState(null);
 
- const navigate = useNavigate()
- const [username,setUsername] = useState("")
- const [email,setEmail] = useState("")
- const [password,setPassword] = useState("")
+  const { loading, error, handleRegister } = useAuth();
 
-const {loading,handleRegister} = useAuth()
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLocalError(null);
 
- const handleSubmit = async (e) => {
-        e.preventDefault()
-        // handle login logic here
-        await handleRegister({username,email,password})
-        navigate("/")
+    try {
+      await handleRegister({ username, email, password });
+      navigate("/");
+    } catch (err) {
+      setLocalError(err.response?.data?.message || err.message || "Registration failed");
+      console.error(err);
     }
+  };
 
-    if(loading){
-        return (<main><h1>Loading......</h1></main>)
-    }
+  if (loading) {
+    return (<main><h1>Loading......</h1></main>);
+  }
 
   return (
     <main>
-            <div className="form-container">
+      <div className="form-container">
+        <h1>Register</h1>
 
-                <h1>Register</h1>
+        <form onSubmit={handleSubmit}>
+          <div className="input-group">
+            <label htmlFor="username">Username</label>
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              type="text"
+              id="username"
+              name="username"
+              placeholder='enter username'
+            />
+          </div>
 
-                <form  onSubmit = {handleSubmit} >
+          <div className="input-group">
+            <label htmlFor="email">Email</label>
+            <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              type="email"
+              id="email"
+              name="email"
+              placeholder='enter email address'
+            />
+          </div>
 
-                    <div className="input-group">
-                        <label htmlFor="username">Username</label>
-                        <input
-                        onChange={(e) => {setUsername(e.target.value)}}
-                        type="text" id="username" name="username" placeholder='enter username' />
+          <div className="input-group">
+            <label htmlFor="password">Password</label>
+            <input
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              type="password"
+              id="password"
+              name="password"
+              placeholder='enter password'
+            />
+          </div>
 
-                        
-                    </div>
+          <button className='button primary-button'>Register</button>
+        </form>
 
-                    <div className="input-group">
-                        <label htmlFor="email">Email</label>
-                        <input
-                        onChange={(e) => {setEmail(e.target.value)}}
-                        type="email" id="email" name="email" placeholder='enter email address' />
+        {(localError || error) && (
+          <p className="error-message">{localError || error}</p>
+        )}
 
-                        
-                    </div>
-                    <div className="input-group">
-                        <label htmlFor="password">Password</label>
-                        <input
-                        onChange={(e) => {setPassword(e.target.value)}}
-                        type="password" id="password" name="password" placeholder='enter password' />
-                    </div>
-                    <button className='button primary-button'>Register</button>
-                </form>
-
-            <p>Already have an account? <Link to={"/login" }>Login</Link>    </p>
-
-            </div>
-        </main>
+        <p>Already have an account? <Link to="/login">Login</Link></p>
+      </div>
+    </main>
   )
 }
 
